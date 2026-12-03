@@ -10,6 +10,9 @@ updates:
       default-days: 14
     ignore:
       - dependency-name: dioxus
+    groups:
+      cargo:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -17,6 +20,9 @@ updates:
       day: monday
     cooldown:
       default-days: 14
+    groups:
+      github-actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule:
@@ -24,6 +30,9 @@ updates:
       day: monday
     cooldown:
       default-days: 14
+    groups:
+      docker:
+        patterns: ["*"]
   - package-ecosystem: npm
     directory: /screenshots
     schedule:
@@ -31,6 +40,9 @@ updates:
       day: monday
     cooldown:
       default-days: 14
+    groups:
+      npm:
+        patterns: ["*"]
   - package-ecosystem: rust-toolchain
     directory: /
     schedule:
@@ -38,3 +50,6 @@ updates:
       day: monday
     cooldown:
       default-days: 14
+    groups:
+      rust-toolchain:
+        patterns: ["*"]
