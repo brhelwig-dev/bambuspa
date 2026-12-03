@@ -4,7 +4,8 @@ updates:
   - package-ecosystem: cargo
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
     cooldown:
       default-days: 14
     ignore:
@@ -12,18 +13,21 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
     cooldown:
       default-days: 14
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
     cooldown:
       default-days: 14
   - package-ecosystem: npm
     directory: /.github/screenshots
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
     cooldown:
       default-days: 14
