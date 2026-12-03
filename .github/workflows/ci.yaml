@@ -11,6 +11,10 @@ env:
   IMAGE: ghcr.io/brhelwig-dev/bambuspa
   CARGO_TERM_COLOR: always
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   web:
     runs-on: ubuntu-latest
