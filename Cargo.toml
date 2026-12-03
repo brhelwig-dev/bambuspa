@@ -44,3 +44,7 @@ tokio-tungstenite = "0.30"
 [profile.release]
 strip = true
 lto = "thin"
+
+[profile.wasm-release]
+inherits = "release"
+strip = false
