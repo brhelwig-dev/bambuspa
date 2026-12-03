@@ -13,6 +13,9 @@ updates:
     groups:
       cargo:
         patterns: ["*"]
+    # Also update indirect dependencies, not only the ones listed directly.
+    allow:
+      - dependency-type: all
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -23,6 +26,9 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+    # Also update indirect dependencies, not only the ones listed directly.
+    allow:
+      - dependency-type: all
   - package-ecosystem: docker
     directory: /
     schedule:
@@ -33,6 +39,9 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+    # Also update indirect dependencies, not only the ones listed directly.
+    allow:
+      - dependency-type: all
   - package-ecosystem: npm
     directory: /screenshots
     schedule:
@@ -43,6 +52,9 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    # Also update indirect dependencies, not only the ones listed directly.
+    allow:
+      - dependency-type: all
   - package-ecosystem: rust-toolchain
     directory: /
     schedule:
@@ -53,3 +65,6 @@ updates:
     groups:
       rust-toolchain:
         patterns: ["*"]
+    # Also update indirect dependencies, not only the ones listed directly.
+    allow:
+      - dependency-type: all
