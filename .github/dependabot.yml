@@ -31,3 +31,10 @@ updates:
       day: monday
     cooldown:
       default-days: 14
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 14
