@@ -22,7 +22,7 @@ openidconnect = { version = "4", default-features = false, features = ["reqwest"
 p256 = { version = "0.14", features = ["ecdh", "ecdsa", "getrandom", "pkcs8"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
 rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider"] }
-rusqlite = { version = "0.40", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 rust-embed = "8"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 serde = { version = "1", features = ["derive"] }
