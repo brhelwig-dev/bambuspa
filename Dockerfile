@@ -1,6 +1,6 @@
 # Built natively on the image's own architecture. Alpine's toolchain is musl,
 # so the binary is static and runs on distroless/static.
-FROM rust:1.98-alpine AS build
+FROM rust:1.100-alpine AS build
 RUN apk add --no-cache musl-dev
 WORKDIR /src
 COPY . .
