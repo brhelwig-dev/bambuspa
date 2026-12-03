@@ -5,8 +5,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 page=web/index.html
 worker=web/public/sw.js
-capture=.github/screenshots/capture.mjs
-compare=.github/screenshots/compare.mjs
+capture=screenshots/capture.mjs
+compare=screenshots/compare.mjs
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

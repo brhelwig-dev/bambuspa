@@ -27,7 +27,7 @@ jobs:
           node-version: 22
 
       - name: Install the browser
-        working-directory: .github/screenshots
+        working-directory: screenshots
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
@@ -65,7 +65,7 @@ jobs:
           fi
 
       - name: Capture
-        working-directory: .github/screenshots
+        working-directory: screenshots
         run: |
           BASE=http://127.0.0.1:8081 OUT="$GITHUB_WORKSPACE/shots/head" node capture.mjs
           if [ "${BASELINE:-}" = true ]; then
@@ -74,7 +74,7 @@ jobs:
           fi
 
       - name: Compare
-        working-directory: .github/screenshots
+        working-directory: screenshots
         env:
           HEAD_DIR: ${{ github.workspace }}/shots/head
           BASE_DIR: ${{ github.workspace }}/shots/base
@@ -87,4 +87,4 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
-        run: .github/screenshots/comment.sh
+        run: screenshots/comment.sh

@@ -25,7 +25,7 @@ updates:
     cooldown:
       default-days: 14
   - package-ecosystem: npm
-    directory: /.github/screenshots
+    directory: /screenshots
     schedule:
       interval: weekly
       day: monday
