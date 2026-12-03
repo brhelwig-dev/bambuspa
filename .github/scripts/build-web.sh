@@ -29,4 +29,8 @@ fi
 
 cd "$repo/web"
 rustup target add wasm32-unknown-unknown
-"$tools/dx" bundle --platform web --release --out-dir dist
+"$tools/dx" bundle --platform web --release --out-dir dist --verbose || {
+  python3 "$repo/.github/scripts/wasm-sections.py" "$repo/target/wasm32-unknown-unknown/wasm-release/bambuspa-web.wasm"
+  ls -la "$repo/target/wasm32-unknown-unknown/wasm-release/"
+  exit 1
+}
