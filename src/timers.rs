@@ -3,8 +3,9 @@
 //! stored in the database, since the deployment restarts to pick up a new
 //! image and a restart must not cancel a countdown.
 //!
-//! The reactor sleeps until `earliest()` and re-plans whenever `changed()`
-//! fires, so a deadline is acted on when it arrives rather than on a poll.
+//! The reactor sleeps until `earliest_after()` and re-plans whenever
+//! `changed()` fires, so a deadline is acted on when it arrives rather than on
+//! a poll.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -130,13 +131,16 @@ impl Timers {
             .map(|at| ((at * 1000 - now_ms + 500).div_euclid(1000)).max(0))
     }
 
-    /// The soonest deadline, ignoring marks.
-    pub fn earliest(&self) -> Option<i64> {
+    /// The soonest deadline that has not come due at `now`, ignoring marks.
+    /// Deadlines already due are left out: one still set after the reactor has
+    /// looked is waiting on the printer, not on the clock.
+    pub fn earliest_after(&self, now: i64) -> Option<i64> {
         self.map()
             .iter()
             .filter_map(|(name, at)| Some((name.strip_prefix(&*self.prefix)?, at)))
             .filter(|(name, _)| !name.contains(':') && !MARKS.contains(name))
             .map(|(_, at)| *at)
+            .filter(|at| *at > now)
             .min()
     }
 
@@ -169,12 +173,22 @@ mod tests {
     #[test]
     fn earliest_ignores_marks() {
         let t = Timers::new(Db::memory()).unwrap();
-        assert_eq!(t.earliest(), None);
+        assert_eq!(t.earliest_after(0), None);
         t.set(BED_ON_SINCE, 1);
-        assert_eq!(t.earliest(), None);
+        assert_eq!(t.earliest_after(0), None);
         t.set(NOZZLE_OFF, 30);
         t.set(BED_OFF, 20);
-        assert_eq!(t.earliest(), Some(20));
+        assert_eq!(t.earliest_after(0), Some(20));
+    }
+
+    #[test]
+    fn earliest_after_skips_what_is_already_due() {
+        let t = Timers::new(Db::memory()).unwrap();
+        t.set(LAMP_OFF, 10);
+        t.set(BED_OFF, 20);
+        assert_eq!(t.earliest_after(9), Some(10));
+        assert_eq!(t.earliest_after(10), Some(20));
+        assert_eq!(t.earliest_after(20), None);
     }
 
     #[test]
@@ -198,7 +212,10 @@ mod tests {
         two.set(BED_OFF, 50);
         two.set(LAMP_OFF, 70);
         assert_eq!((one.get(BED_OFF), two.get(BED_OFF)), (Some(100), Some(50)));
-        assert_eq!((one.earliest(), two.earliest()), (Some(100), Some(50)));
+        assert_eq!(
+            (one.earliest_after(0), two.earliest_after(0)),
+            (Some(100), Some(50))
+        );
         two.clear_all();
         assert_eq!((one.get(BED_OFF), two.get(LAMP_OFF)), (Some(100), None));
         let again = Timers::new(db).unwrap();

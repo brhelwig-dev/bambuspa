@@ -196,6 +196,19 @@ impl Reactor {
         }
     }
 
+    /// How long to sleep before the next deadline or bed reminder, or None
+    /// when nothing is pending on the clock.
+    fn wake_in(&self, now_ms: i64, next_reminder: Option<i64>) -> Option<Duration> {
+        [
+            self.timers.earliest_after(clock::secs(now_ms)),
+            next_reminder,
+        ]
+        .into_iter()
+        .flatten()
+        .min()
+        .map(|at| Duration::from_millis((at * 1000 - now_ms).max(0) as u64))
+    }
+
     pub async fn run(mut self, mut state: watch::Receiver<Snapshot>, runner: Runner) {
         loop {
             let snap = state.borrow_and_update().clone();
@@ -206,12 +219,10 @@ impl Reactor {
                     next_reminder = Some(due);
                 }
             }
-            let wake = [self.timers.earliest(), next_reminder]
-                .into_iter()
-                .flatten()
-                .min();
-            let sleep =
-                wake.map(|at| Duration::from_millis((at * 1000 - (runner.clock)()).max(0) as u64));
+            // A deadline still due after `evaluate` is waiting on the printer
+            // (offline, or mid-print), so it waits for `state.changed()`
+            // rather than waking the loop straight away.
+            let sleep = self.wake_in((runner.clock)(), next_reminder);
             tokio::select! {
                 changed = state.changed() => if changed.is_err() { return },
                 _ = self.timers.changed() => {}
@@ -587,6 +598,46 @@ mod tests {
             &again.at(7200, &bed("IDLE", 60.0)),
             &Effect::SetBedTemp(0)
         ));
+    }
+
+    fn wake_after(f: &mut Fixture, secs: i64, s: &Snapshot) -> Option<Duration> {
+        f.at(secs, s);
+        f.reactor.wake_in((T0 + secs) * 1000, None)
+    }
+
+    #[test]
+    fn an_overdue_timer_offline_does_not_wake_the_loop() {
+        let mut f = fixture();
+        f.timers.set(timers::LAMP_OFF, T0 + 10);
+        armed(&f, 60);
+        let mut away = bed("IDLE", 60.0);
+        away.connected = false;
+        assert_eq!(wake_after(&mut f, 5000, &away), None);
+        assert!(f.timers.get(timers::BED_OFF).is_some(), "still pending");
+        assert!(f.timers.get(timers::LAMP_OFF).is_some(), "still pending");
+    }
+
+    #[test]
+    fn an_overdue_shut_off_mid_print_does_not_wake_the_loop() {
+        let mut f = fixture();
+        armed(&f, 60);
+        assert_eq!(wake_after(&mut f, 5000, &bed("RUNNING", 60.0)), None);
+        assert!(f.timers.get(timers::BED_OFF).is_some(), "still pending");
+    }
+
+    #[test]
+    fn a_pending_timer_sets_the_sleep() {
+        let mut f = fixture();
+        armed(&f, 60);
+        assert_eq!(
+            wake_after(&mut f, 100, &bed("RUNNING", 60.0)),
+            Some(Duration::from_secs(3500))
+        );
+        assert_eq!(
+            f.reactor.wake_in((T0 + 100) * 1000, Some(T0 + 160)),
+            Some(Duration::from_secs(60)),
+            "a sooner reminder wins"
+        );
     }
 
     fn lamp(active: bool) -> Snapshot {
