@@ -1,70 +1,55 @@
 version: 2
 
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: monthly
+
 updates:
   - package-ecosystem: cargo
     directory: /
-    schedule:
-      interval: weekly
-      day: monday
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 14
     ignore:
       - dependency-name: dioxus
-    groups:
-      cargo:
-        patterns: ["*"]
     # Also update indirect dependencies, not only the ones listed directly.
     allow:
       - dependency-type: all
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
-      day: monday
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 14
-    groups:
-      github-actions:
-        patterns: ["*"]
     # Also update indirect dependencies, not only the ones listed directly.
     allow:
       - dependency-type: all
   - package-ecosystem: docker
     directory: /
-    schedule:
-      interval: weekly
-      day: monday
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 14
-    groups:
-      docker:
-        patterns: ["*"]
     # Also update indirect dependencies, not only the ones listed directly.
     allow:
       - dependency-type: all
   - package-ecosystem: npm
     directory: /screenshots
-    schedule:
-      interval: weekly
-      day: monday
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 14
-    groups:
-      npm:
-        patterns: ["*"]
     # Also update indirect dependencies, not only the ones listed directly.
     allow:
       - dependency-type: all
   - package-ecosystem: rust-toolchain
     directory: /
-    schedule:
-      interval: weekly
-      day: monday
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 14
-    groups:
-      rust-toolchain:
-        patterns: ["*"]
     # Also update indirect dependencies, not only the ones listed directly.
     allow:
       - dependency-type: all
