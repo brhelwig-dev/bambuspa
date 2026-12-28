@@ -55,7 +55,7 @@ pub fn avi(frames: &[&[u8]], interval_us: u32) -> Vec<u8> {
 }
 
 pub fn acceptor() -> TlsAcceptor {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let cert = CertificateDer::from_pem_slice(include_bytes!("testdata/printer-cert.pem")).unwrap();
     let key = PrivateKeyDer::from_pem_slice(include_bytes!("testdata/printer-key.pem")).unwrap();
     let key = provider.key_provider.load_private_key(key).unwrap();
