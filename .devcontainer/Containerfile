@@ -1,0 +1,13 @@
+ARG BASE=ghcr.io/brhelwig-dev/dev-container:base
+FROM ${BASE}
+USER root
+COPY --from=docker.io/library/rust:1.101.0-slim-trixie /usr/local/cargo /usr/local/cargo
+COPY --from=docker.io/library/rust:1.101.0-slim-trixie --chown=1000:1000 /usr/local/rustup /usr/local/rustup
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential \
+        nodejs \
+        npm \
+    && rm -rf /var/lib/apt/lists/*
+USER dev
+RUN rustup toolchain install 1.101 --no-self-update --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
