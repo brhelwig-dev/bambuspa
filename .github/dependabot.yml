@@ -27,7 +27,7 @@ updates:
     allow:
       - dependency-type: all
   - package-ecosystem: docker
-    directories: ["/", "/.devcontainer"]
+    directory: /
     multi-ecosystem-group: all
     patterns: ["*"]
     cooldown:
